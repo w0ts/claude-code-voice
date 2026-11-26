@@ -1,5 +1,5 @@
 # Publish site/ (laid out from site.json by the shared w0ts site builder: w0ts/w0ts.github.io,
-# builder/w0ts_site.py at a pinned tag, which also fills in the w0ts header) to GitHub Pages: https://w0ts.github.io/claude-code-voice/
+# builder/w0ts_site.py from its main, which also fills in the w0ts header) to GitHub Pages: https://w0ts.github.io/claude-code-voice/
 # The user pages live there; the README is for developers.
 name: Pages
 
@@ -29,7 +29,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: w0ts/w0ts.github.io
-          ref: builder-v1
+          ref: main
           path: .w0ts-site
       - name: the site
         run: python3 .w0ts-site/builder/w0ts_site.py build . _site
