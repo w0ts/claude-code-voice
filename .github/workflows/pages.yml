@@ -1,11 +1,12 @@
-# Publish site/ to GitHub Pages: https://w0ts.github.io/claude-code-voice/
+# Publish site/ (laid out from site.json by the shared w0ts site builder: w0ts/w0ts.github.io,
+# builder/w0ts_site.py at a pinned tag, which also fills in the w0ts header) to GitHub Pages: https://w0ts.github.io/claude-code-voice/
 # The user pages live there; the README is for developers.
 name: Pages
 
 on:
   push:
     branches: [main]
-    paths: ['site/**', '.github/workflows/pages.yml']
+    paths: ['site/**', 'site.json', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:
@@ -25,11 +26,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          repository: w0ts/w0ts.github.io
+          ref: builder-v1
+          path: .w0ts-site
+      - name: the site
+        run: python3 .w0ts-site/builder/w0ts_site.py build . _site
       - uses: actions/configure-pages@v6
         with:
           enablement: true
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: site
+          path: _site
       - id: deployment
         uses: actions/deploy-pages@v5

@@ -1,0 +1,6 @@
+{
+  "site": {"name": "Claude Voice", "prefix": "claude-code-voice", "repo": "https://github.com/w0ts/claude-code-voice"},
+  "build": [
+    {"copy": "site/", "why": "the user pages (the README is for developers); the w0ts header goes into <!--w0ts:header-->"}
+  ]
+}
