@@ -45,6 +45,7 @@ targets:
       base:
         PRODUCT_NAME: Claude Voice
         PRODUCT_BUNDLE_IDENTIFIER: io.github.hdavid.claude-code-voice
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon   # scripts/make-app-icon.py
         CODE_SIGN_IDENTITY: "$(inherited)"   # from Signing.xcconfig, not XcodeGen's macOS preset
         DEVELOPMENT_TEAM: "$(inherited)"
   ClaudeVoiceControl:
