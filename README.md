@@ -20,7 +20,7 @@ Claude Voice, with its Control Center toggle. They talk through files in `~/.cla
 | `App/` | The menu bar app (SwiftUI): menu, volume, voice replies, call detection, missed alerts, self-update |
 | `Control/` | The Control Center toggle (WidgetKit control) |
 | `Shared/` | State shared by the app and the control: mute, volume, reply settings, icons |
-| `install.sh` | The one-line installer: plugin into `~/.claude`, the latest release's app into `~/Applications` |
+| `install.sh` | The one-line installer: plugin into `~/.claude`, the latest release's app into `/Applications` |
 | `site/` | The user site, deployed by `.github/workflows/pages.yml` |
 | `scripts/` | Packaging, icons, tests |
 
@@ -33,7 +33,7 @@ macOS's microphone and speech permissions and breaks the Control Center toggle a
 brew install xcodegen && ./build.sh
 ```
 
-Builds Release, installs to `~/Applications` and relaunches (`--no-launch` to skip). Put your signing identity in a
+Builds Release, installs to `/Applications` and relaunches (`--no-launch` to skip). Put your signing identity in a
 git-ignored `Local.xcconfig` (see `Signing.xcconfig`).
 
 Tests: `scripts/test-voice-say.sh`; `scripts/check-no-permission-alert.sh` (also in CI) fails if the plugin ever speaks

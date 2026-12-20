@@ -20,7 +20,7 @@ REPO="w0ts/claude-code-voice"
 MARKETPLACE="claude-code-voice"
 PLUGIN="voice-alerts@$MARKETPLACE"
 APP_NAME="Claude Voice.app"
-APP_DIR="$HOME/Applications"
+APP_DIR="/Applications"   # ~/Applications when /Applications is not writable (not an admin account)
 
 config_dirs=""
 want_plugin=1
@@ -72,6 +72,7 @@ install_rule() {
 }
 
 install_app() {
+	[ -w "$APP_DIR" ] || APP_DIR="$HOME/Applications"
 	say_step "Menu bar app into $APP_DIR"
 	tag="$(curl -fsSL "https://api.github.com/repos/$REPO/releases/latest" | sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p' | head -1)"
 	[ -n "$tag" ] || die "could not find the latest release of $REPO"
@@ -86,6 +87,7 @@ install_app() {
 	[ -d "$tmp/app/$APP_NAME" ] || die "$zip does not contain $APP_NAME"
 	osascript -e 'quit app "Claude Voice"' >/dev/null 2>&1 || true
 	mkdir -p "$APP_DIR"
+	[ "$APP_DIR" = "$HOME/Applications" ] || rm -rf "$HOME/Applications/$APP_NAME"   # one copy only (older versions installed there)
 	rm -rf "${APP_DIR:?}/$APP_NAME"
 	ditto "$tmp/app/$APP_NAME" "$APP_DIR/$APP_NAME"
 	open "$APP_DIR/$APP_NAME"
