@@ -47,6 +47,13 @@ final class MissedAlerts {
         }
     }
 
+    /// Ends the watching and any flash.
+    func stop() {
+        watcher = nil
+        flashTimer?.invalidate()
+        flashTimer = nil
+    }
+
     /// The user has seen it: a click on the icon.
     func acknowledge() {
         guard badge != nil else { return }

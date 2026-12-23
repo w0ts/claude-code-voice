@@ -10,6 +10,7 @@ final class VoiceReplies {
     private let listener = Listener(localeIdentifier: "en-US")
     private var watcher: DirectoryWatcher?
     private var busy = false
+    private var stopped = false
 
     private static let yesWords: Set<String> = ["yes", "yeah", "yep", "yup", "sure", "reply", "ok", "okay"]
     private static let noWords: Set<String> = ["no", "nope", "later", "skip", "nah"]
@@ -26,6 +27,13 @@ final class VoiceReplies {
         poll()
     }
 
+    /// Ends the watching, and any exchange under way at its next check. A stopped instance stays stopped.
+    func stop() {
+        stopped = true
+        watcher = nil
+        speaker.stop()
+    }
+
     /// A call started or the user muted: stop talking at once. The exchange then ends at its next check.
     func interrupt() {
         speaker.stop()
@@ -33,7 +41,7 @@ final class VoiceReplies {
 
     /// Called on every change in the requests folder (and by the app's slow timer): takes the oldest open request.
     func poll() {
-        guard !busy, let request = nextRequest() else { return }
+        guard !stopped, !busy, let request = nextRequest() else { return }
         busy = true
         Task {
             await answer(request)
@@ -76,7 +84,7 @@ final class VoiceReplies {
     }
 
     private func converse(_ question: String, request: URL) async throws -> Outcome {
-        func gone() -> Bool { !FileManager.default.fileExists(atPath: request.path) || MuteState.isMuted
+        func gone() -> Bool { stopped || !FileManager.default.fileExists(atPath: request.path) || MuteState.isMuted
             || FileManager.default.fileExists(atPath: CallDetector.inCallURL.path) }
         try await listener.authorize()
         if !question.isEmpty { await speaker.say(question) }
