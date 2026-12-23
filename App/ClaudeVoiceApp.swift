@@ -1,4 +1,5 @@
 import AppKit
+import AppUpdater
 import ServiceManagement
 import WidgetKit
 import os
@@ -28,7 +29,8 @@ final class ClaudeVoiceApp: NSObject, NSApplicationDelegate {
     private var pendingMenu: Timer?
     private let preview = VolumePreview()
     private let replies = VoiceReplies()
-    private let updater = Updater()
+    private let updater = Updater(
+        UpdateSource(name: "Claude Voice", repo: "w0ts/claude-code-voice", zipPrefix: "Claude-Voice-"))
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -124,16 +126,6 @@ final class ClaudeVoiceApp: NSObject, NSApplicationDelegate {
         setMuted(!MuteState.isMuted)
     }
 
-    @objc private func installUpdate(_ sender: Any?) {
-        updater.install { [weak self] reason in
-            self?.presentError(title: "Could not update Claude Voice", detail: "\(reason)\nThe release page opens instead.")
-        }
-    }
-
-    @objc private func toggleUpdateCheck(_ sender: Any?) {
-        updater.toggleSetting()
-    }
-
     @objc private func toggleReplies(_ sender: Any?) {
         changeSetting("voice replies") { try ReplySettings.setEnabled(!ReplySettings.isEnabled) }
     }
@@ -174,7 +166,7 @@ final class ClaudeVoiceApp: NSObject, NSApplicationDelegate {
         let muted = MuteState.isMuted
         let menu = NSMenu()
 
-        if let update = updater.updateItem(target: self, action: #selector(installUpdate(_:))) {
+        if let update = updater.updateItem() {
             menu.addItem(update)
             menu.addItem(.separator())
         }
@@ -225,7 +217,7 @@ final class ClaudeVoiceApp: NSObject, NSApplicationDelegate {
         login.target = self
         login.state = SMAppService.mainApp.status == .enabled ? .on : .off
         menu.addItem(login)
-        menu.addItem(updater.settingItem(target: self, action: #selector(toggleUpdateCheck(_:))))
+        menu.addItem(updater.settingItem())
 
         let hint = NSMenuItem(title: "Double-click: mute at once", action: nil, keyEquivalent: "")
         hint.isEnabled = false

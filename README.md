@@ -41,7 +41,9 @@ for permission dialogs again.
 
 ## Release
 
-Push a `v*` tag: `.github/workflows/release.yml` builds, signs, notarizes and attaches `Claude-Voice-<tag>.zip` to the
-GitHub release. Installed apps update themselves from the latest release.
+Bump the versions in `project.yml`, commit, and push a tag `vX.Y.Z`. `.github/workflows/release.yml` hands over to
+[mac-app-kit](https://github.com/w0ts/mac-app-kit), shared by the w0ts Mac apps: it signs, notarizes and publishes
+`Claude-Voice-vX.Y.Z.dmg` for people and the `.zip` that `install.sh` and the installed apps update from. The updater
+comes from there too (`AppUpdater`).
 
 MIT licence. Not affiliated with Anthropic.

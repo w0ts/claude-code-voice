@@ -37,12 +37,5 @@ jobs:
           xcodebuild -version
 
       # Ad-hoc signed, not notarized: proves the project builds. Releases come from release.yml.
-      - name: Build and package
-        run: nice -n 19 scripts/package.sh
-
-      - uses: actions/upload-artifact@v5
-        with:
-          name: Claude-Voice-unsigned
-          path: dist/*.zip
-          if-no-files-found: error
-          retention-days: 1 # only proves the build; releases come from release.yml
+      - name: Build
+        run: nice -n 19 scripts/build-release.sh

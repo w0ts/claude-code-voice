@@ -1,0 +1,9 @@
+{
+  "name": "Claude Voice",
+  "app": "build/Build/Products/Release/Claude Voice.app",
+  "file": "Claude-Voice-v{version}",
+  "dmg": {
+    "accent": "#d97757",
+    "icon": "AppIcon.icns"
+  }
+}
