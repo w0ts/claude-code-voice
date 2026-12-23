@@ -23,6 +23,12 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      # Tests first: a failure stops the release before anything is signed.
+      - name: Tests
+        run: |
+          scripts/check-no-permission-alert.sh
+          scripts/test-voice-say.sh
+
       - name: Tools
         run: |
           brew install xcodegen
