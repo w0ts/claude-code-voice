@@ -19,7 +19,9 @@ permissions:
 
 jobs:
   release:
-    runs-on: macos-26
+    # The w0ts runner on the User's Mac, as for Fades: GitHub's own Macs are often not free.
+    runs-on: ${{ github.repository_owner == 'w0ts' && fromJSON('["self-hosted","macOS"]') || 'macos-26' }}
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
 
@@ -31,7 +33,9 @@ jobs:
 
       - name: Tools
         run: |
-          brew install xcodegen
+          # Someone works on that Mac: half the cores, and the build (not the tests, which are timed) at low priority.
+          echo "JOBS=$(( $(sysctl -n hw.ncpu) / 2 ))" >> "$GITHUB_ENV"
+          command -v xcodegen >/dev/null || brew install xcodegen
           xcodebuild -version
 
       # The certificate goes into a throwaway keychain, password-authorized so codesign needs no dialog,
@@ -57,6 +61,7 @@ jobs:
             security list-keychains -d user | sed -e 's/^[[:space:]]*"//' -e 's/"$//')
           security list-keychains -d user -s "$KEYCHAIN" ${KEYCHAINS[@]+"${KEYCHAINS[@]}"}
           echo "SIGNING_KEYCHAIN=$KEYCHAIN" >> "$GITHUB_ENV"
+          echo "CODESIGN_KEYCHAIN=$KEYCHAIN" >> "$GITHUB_ENV"
           rm -f "$CERT"
 
       - name: Build, sign, notarize, package
@@ -70,7 +75,7 @@ jobs:
           set -euo pipefail
           [ -n "$DEVELOPER_ID_APP" ] || { echo "DEVELOPER_ID_APP secret is not set" >&2; exit 1; }
           [ -n "$NOTARY_PASSWORD" ] || { echo "NOTARY_* secrets are not set" >&2; exit 1; }
-          scripts/package.sh
+          nice -n 19 scripts/package.sh
 
       - name: Attach to the GitHub Release
         env:

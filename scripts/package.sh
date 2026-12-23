@@ -6,6 +6,8 @@
 #                      Signing.xcconfig / Local.xcconfig (ad-hoc by default)
 #   NOTARY_APPLE_ID, NOTARY_TEAM_ID, NOTARY_PASSWORD
 #                      Apple ID, team and app-specific password for notarytool; all three or no notarization
+#   CODESIGN_KEYCHAIN  keychain holding that identity, when this Mac has a second copy of it
+#   JOBS               parallel build jobs
 #   VERSION            goes into the file name (default: git describe)
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -19,13 +21,13 @@ if [ -n "${DEVELOPER_ID_APP:-}" ]; then
   [ -n "$TEAM" ] || { echo "DEVELOPER_ID_APP must end in (TEAMID): $DEVELOPER_ID_APP" >&2; exit 1; }
   # --timestamp: notarization rejects a signature without a secure timestamp, and a plain `xcodebuild build`
   # does not add one by itself (first release attempt, 2026-10-26).
-  SIGN_ARGS=("CODE_SIGN_IDENTITY=$DEVELOPER_ID_APP" "DEVELOPMENT_TEAM=$TEAM" "OTHER_CODE_SIGN_FLAGS=--timestamp")
+  SIGN_ARGS=("CODE_SIGN_IDENTITY=$DEVELOPER_ID_APP" "DEVELOPMENT_TEAM=$TEAM" "OTHER_CODE_SIGN_FLAGS=--timestamp${CODESIGN_KEYCHAIN:+ --keychain $CODESIGN_KEYCHAIN}")
 fi
 
 rm -rf build/Build/Products/Release dist
 mkdir -p dist
 xcodebuild -project ClaudeVoice.xcodeproj -scheme ClaudeVoice -configuration Release -derivedDataPath build \
-  -quiet ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO ${SIGN_ARGS[@]+"${SIGN_ARGS[@]}"} build
+  ${JOBS:+-jobs "$JOBS"} -quiet ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO ${SIGN_ARGS[@]+"${SIGN_ARGS[@]}"} build
 APP="build/Build/Products/Release/Claude Voice.app"
 [ -d "$APP" ] || { echo "no app at $APP" >&2; exit 1; }
 codesign --verify --deep --strict "$APP"
