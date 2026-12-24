@@ -16,7 +16,6 @@ CLAUDE_DIR="${CLAUDE_VOICE_DIR:-$HOME/.claude}"
 MUTE_FILE="$CLAUDE_DIR/voice-muted"
 REPLIES_ON="$CLAUDE_DIR/voice-replies"
 REQ_DIR="$CLAUDE_DIR/voice-ask"
-SAID_DIR="$CLAUDE_DIR/voice-said"   # see voice-say
 LOCK_FILE="$CLAUDE_DIR/voice.lock"
 WAIT_SECONDS="${CLAUDE_VOICE_WAIT:-300}"   # for the voice lock
 ANSWER_SECONDS="${CLAUDE_VOICE_ANSWER:-240}"   # for the whole spoken exchange
@@ -32,9 +31,6 @@ ask_locked() {
 	req="$REQ_DIR/$id.ask"
 	trap 'rm -f "$REQ_DIR/$id".*' EXIT INT TERM HUP
 	printf '%s\n' "$1" >"$REQ_DIR/$id.tmp"
-	if [ -d "$SAID_DIR" ]; then
-		{ printf '%s\n' "$1" >"$SAID_DIR/.$id.tmp" && mv "$SAID_DIR/.$id.tmp" "$SAID_DIR/$id.txt"; } 2>/dev/null || true
-	fi
 	mv "$REQ_DIR/$id.tmp" "$req"
 	waited=0
 	while [ "$waited" -lt $((ANSWER_SECONDS * 4)) ]; do

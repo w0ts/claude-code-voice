@@ -18,7 +18,6 @@ LOCK_FILE="$CLAUDE_DIR/voice.lock"
 VOLUME_FILE="$CLAUDE_DIR/voice-volume"
 IN_CALL_FILE="$CLAUDE_DIR/voice-in-call"   # written by the Claude Voice app while a call app has the microphone
 MISSED_DIR="$CLAUDE_DIR/voice-missed"      # one file per silenced sentence: the app flashes its icon with the session
-SAID_DIR="$CLAUDE_DIR/voice-said"          # one file per sentence, spoken or not: an app that shows banners makes the folder
 APP_NAME="${CLAUDE_VOICE_APP:-Claude Voice}"
 CHIME="${CLAUDE_VOICE_CHIME:-/System/Library/Sounds/Hero.aiff}"
 WAIT_SECONDS="${CLAUDE_VOICE_WAIT:-300}"   # give up if another session holds the voice longer than this
@@ -61,14 +60,6 @@ record_missed() {
 	mkdir -p "$MISSED_DIR" 2>/dev/null || return 0
 	tmp="$MISSED_DIR/.$$.tmp"
 	printf '%s\n' "$*" >"$tmp" 2>/dev/null && mv "$tmp" "$MISSED_DIR/$(date +%s)-$$.txt" 2>/dev/null || rm -f "$tmp"
-}
-
-# Hands every sentence to an app that shows it as a banner. Only that app makes the folder, so nothing piles up without it.
-record_said() {
-	[ "$#" -gt 0 ] && [ -d "$SAID_DIR" ] || return 0
-	app_running || return 0
-	tmp="$SAID_DIR/.$$.tmp"
-	printf '%s\n' "$*" >"$tmp" 2>/dev/null && mv "$tmp" "$SAID_DIR/$(date +%s)-$$.txt" 2>/dev/null || rm -f "$tmp"
 }
 
 usage() {
@@ -185,8 +176,6 @@ while [ "$#" -gt 0 ]; do
 	shift
 done
 [ "$#" -gt 0 ] || [ "$chime" = 1 ] || usage
-
-record_said "$@"
 
 # Muted or in a call: say nothing, and do not even queue.
 if silenced; then

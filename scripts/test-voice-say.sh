@@ -47,23 +47,6 @@ check() {   # <name> <expected spoken: yes|no> <expected missed: yes|no> <app na
 }
 
 check "speaks when nothing is set" yes no "$running_app" "Test session: hello."
-[ ! -e "$work/claude/voice-said" ] || { echo "FAIL banner folder made without an app that wants it"; fails=$((fails + 1)); }
-
-# An app that shows banners made the folder: it gets each sentence once, spoken or muted, and none when it is gone.
-banner() {   # <name> <expected files> <app name>
-	rm -f "$work/claude/voice-said/"*.txt
-	check "$1" "$4" "$5" "$3" "Test session: banner."
-	got="$(cat "$work/claude/voice-said/"*.txt 2>/dev/null || true)"
-	want=""; [ "$2" = 1 ] && want="Test session: banner."
-	[ "$got" = "$want" ] || { echo "FAIL $1: banner '$got', want '$want'"; fails=$((fails + 1)); }
-}
-mkdir "$work/claude/voice-said"
-banner "banner when spoken" 1 "$running_app" yes no
-touch "$work/claude/voice-muted"
-banner "banner when muted" 1 "$running_app" no yes
-rm -f "$work/claude/voice-muted"
-banner "no banner without the app" 0 "no-such-app-$$" yes no
-rm -rf "$work/claude/voice-said"
 
 touch "$work/claude/voice-muted"
 check "muted by hand: silent, recorded" no yes "$running_app" "Test session: muted."
